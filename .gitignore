@@ -11,6 +11,26 @@
 *.sln.docstates
 *.env
 
+# JetBrains Rider/IntelliJ project settings
+.idea/
+
+# VS Code user settings
+.vscode/
+*.code-workspace
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Local-only application settings
+appsettings.Local.json
+appsettings.*.local.json
+
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
 

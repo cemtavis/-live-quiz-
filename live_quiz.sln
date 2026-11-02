@@ -1,0 +1,16 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "live_quiz", "live_quiz\live_quiz.csproj", "{A2ABC861-30C3-414E-88A8-3709D81F5CCE}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A2ABC861-30C3-414E-88A8-3709D81F5CCE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2ABC861-30C3-414E-88A8-3709D81F5CCE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2ABC861-30C3-414E-88A8-3709D81F5CCE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2ABC861-30C3-414E-88A8-3709D81F5CCE}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
