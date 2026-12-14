@@ -4,5 +4,6 @@ namespace live_quiz.Features.Kullanici;
 public interface IKullaniciRepository
 {
     Task<bool> EmailVarMiAsync(string email);
+    Task<KullaniciGirisi?> EmailIleGetirAsync(string email);
     Task EkleAsync(KullaniciGirisi kullanici);
 }

@@ -1,10 +1,37 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 export default function Navbar() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const [kullanici, setKullanici] = useState(() => localStorage.getItem('kullanici'))
+
+  useEffect(() => {
+    const kullaniciGuncelle = () => setKullanici(localStorage.getItem('kullanici'))
+    window.addEventListener('storage', kullaniciGuncelle)
+    window.addEventListener('kullanici-guncellendi', kullaniciGuncelle)
+
+    return () => {
+      window.removeEventListener('storage', kullaniciGuncelle)
+      window.removeEventListener('kullanici-guncellendi', kullaniciGuncelle)
+    }
+  }, [])
+
+  function cikisYap() {
+    localStorage.removeItem('kullanici')
+    localStorage.removeItem('kullaniciId')
+    setKullanici(null)
+    navigate('/giris')
+  }
 
   const linkler = [
-    { baslik: 'Kayıt Ol', yol: '/kayit' },
+    ...(kullanici
+      ? [{ baslik: 'Quizlerim', yol: '/quizler' }]
+      : [
+          { baslik: 'Kayıt Ol', yol: '/kayit' },
+          { baslik: 'Giriş Yap', yol: '/giris' },
+        ]),
+    { baslik: 'Quize Katıl', yol: '/katil' },
     { baslik: 'Örnek CRUD Tablosu', yol: '/ornek-tablo' },
   ]
 
@@ -37,6 +64,18 @@ export default function Navbar() {
               </Link>
             )
           })}
+          {kullanici && (
+            <div className="ml-3 flex items-center space-x-3">
+              <span className="text-sm font-medium text-slate-700">Hoş geldin, {kullanici}</span>
+              <button
+                type="button"
+                onClick={cikisYap}
+                className="px-3 py-1.5 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              >
+                Çıkış Yap
+              </button>
+            </div>
+          )}
         </nav>
       </div>
     </header>

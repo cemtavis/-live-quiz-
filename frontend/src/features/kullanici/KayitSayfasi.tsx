@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { kayitOl } from './kullaniciApi'
 import type { KayitIstegi } from './tipler'
 
@@ -12,6 +13,7 @@ const ALANLAR: { ad: keyof KayitIstegi; etiket: string; tip: string }[] = [
 ]
 
 export default function KayitSayfasi() {
+  const navigate = useNavigate()
   const [form, setForm] = useState<KayitIstegi>(BOS_FORM)
   const [yukleniyor, setYukleniyor] = useState(false)
   const [mesaj, setMesaj] = useState<{ tur: 'basari' | 'hata'; metin: string } | null>(null)
@@ -21,9 +23,9 @@ export default function KayitSayfasi() {
     setYukleniyor(true)
     setMesaj(null)
     try {
-      const sonuc = await kayitOl(form)
-      setMesaj({ tur: 'basari', metin: sonuc.mesaj })
+      await kayitOl(form)
       setForm(BOS_FORM)
+      navigate('/giris')
     } catch (hata) {
       setMesaj({
         tur: 'hata',
@@ -76,6 +78,12 @@ export default function KayitSayfasi() {
         >
           {yukleniyor ? 'Kaydediliyor...' : 'Kayit Ol'}
         </button>
+        <p className="text-center text-sm text-slate-600">
+          Zaten hesabınız var mı?{' '}
+          <Link to="/giris" className="font-semibold text-indigo-600 hover:text-indigo-700">
+            Giriş Yapın
+          </Link>
+        </p>
       </form>
     </main>
   )

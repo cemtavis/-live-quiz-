@@ -68,4 +68,66 @@ public class KullaniciServisTests
         Assert.Null(sonuc.KullaniciId);
         _repo.Verify(r => r.EkleAsync(It.IsAny<KullaniciGirisi>()), Times.Never);
     }
+
+    [Fact]
+    public async Task GirisYap_BulunamayanEmail_BasarisizSonucDoner()
+    {
+        _repo.Setup(r => r.EmailIleGetirAsync("ayse@okul.com"))
+             .ReturnsAsync((KullaniciGirisi?)null);
+
+        var sonuc = await _servis.GirisYapAsync(new GirisDto
+        {
+            Email = "  Ayse@Okul.com ",
+            Sifre = "gizli123"
+        });
+
+        Assert.False(sonuc.Basarili);
+        Assert.Null(sonuc.KullaniciId);
+        _repo.Verify(r => r.EmailIleGetirAsync("ayse@okul.com"), Times.Once);
+    }
+
+    [Fact]
+    public async Task GirisYap_YanlisSifre_BasarisizSonucDoner()
+    {
+        var kullanici = new KullaniciGirisi
+        {
+            Ad = "Ayse",
+            Soyad = "Yilmaz",
+            Email = "ayse@okul.com"
+        };
+        kullanici.SifreHash = _hasher.HashPassword(kullanici, "gizli123");
+        _repo.Setup(r => r.EmailIleGetirAsync("ayse@okul.com")).ReturnsAsync(kullanici);
+
+        var sonuc = await _servis.GirisYapAsync(new GirisDto
+        {
+            Email = "ayse@okul.com",
+            Sifre = "yanlis"
+        });
+
+        Assert.False(sonuc.Basarili);
+        Assert.Null(sonuc.KullaniciId);
+    }
+
+    [Fact]
+    public async Task GirisYap_DogruSifre_BasariliSonucDoner()
+    {
+        var kullanici = new KullaniciGirisi
+        {
+            Ad = "Ayse",
+            Soyad = "Yilmaz",
+            Email = "ayse@okul.com"
+        };
+        kullanici.SifreHash = _hasher.HashPassword(kullanici, "gizli123");
+        _repo.Setup(r => r.EmailIleGetirAsync("ayse@okul.com")).ReturnsAsync(kullanici);
+
+        var sonuc = await _servis.GirisYapAsync(new GirisDto
+        {
+            Email = "ayse@okul.com",
+            Sifre = "gizli123"
+        });
+
+        Assert.True(sonuc.Basarili);
+        Assert.Equal(kullanici.Id, sonuc.KullaniciId);
+        Assert.Equal("Ayse Yilmaz", sonuc.AdSoyad);
+    }
 }

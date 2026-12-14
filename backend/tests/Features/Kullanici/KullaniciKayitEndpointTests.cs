@@ -21,4 +21,15 @@ public class KullaniciKayitEndpointTests(WebApplicationFactory<Program> fabrika)
 
         Assert.Equal(HttpStatusCode.BadRequest, cevap.StatusCode);
     }
+
+    [Fact]
+    public async Task Giris_GecersizVeri_400Doner()
+    {
+        var istemci = fabrika.CreateClient();
+
+        var cevap = await istemci.PostAsJsonAsync("/api/kullanici/giris",
+            new { email = "gecersiz", sifre = "" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, cevap.StatusCode);
+    }
 }

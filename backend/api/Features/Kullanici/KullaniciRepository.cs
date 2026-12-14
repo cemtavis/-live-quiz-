@@ -8,6 +8,11 @@ public class KullaniciRepository(AppDbContext db) : IKullaniciRepository
     public Task<bool> EmailVarMiAsync(string email)
         => db.Set<KullaniciGirisi>().AnyAsync(k => k.Email == email);
 
+    public Task<KullaniciGirisi?> EmailIleGetirAsync(string email)
+    {
+        return db.Set<KullaniciGirisi>().FirstOrDefaultAsync(k => k.Email == email);
+    }
+
     public async Task EkleAsync(KullaniciGirisi kullanici)
     {
         db.Set<KullaniciGirisi>().Add(kullanici);
