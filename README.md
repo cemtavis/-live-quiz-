@@ -77,6 +77,7 @@ npm install
 npm run dev
 ```
 Tarayıcınızda açın: **[http://localhost:5173/kayit](http://localhost:5173/kayit)** (Kayıt olma ekranı hazır çalışır durumdadır).
+Telefonla QR üzerinden katılım için telefon ve bilgisayar aynı Wi-Fi ağına bağlı olmalıdır. QR kod yerel ağ adresini otomatik kullanır; Windows Güvenlik Duvarı erişim izni isterse Vite/Node.js için izin verin.
 
 ### 5. Testleri Çalıştırın
 ```powershell

@@ -37,6 +37,23 @@ public class QuizController(IQuizServis quizServis, ISoruServis soruServis) : Co
             : Ok(sonuc);
     }
 
+    [HttpPut("{quizId:guid}/varsayilan-sure")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> VarsayilanSureGuncelle(
+        Guid quizId,
+        [FromBody] QuizVarsayilanSureGuncelleDto dto)
+    {
+        var guncellendi = await quizServis.VarsayilanSureGuncelleAsync(
+            quizId,
+            dto.VarsayilanSureSaniye);
+        if (!guncellendi)
+            return NotFound(new { mesaj = "Quiz bulunamadı." });
+
+        return NoContent();
+    }
+
     [HttpGet("{quizId:guid}/sorular")]
     [ProducesResponseType(typeof(List<SoruDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -61,5 +78,37 @@ public class QuizController(IQuizServis quizServis, ISoruServis soruServis) : Co
             return BadRequest(new { mesaj = sonuc.Mesaj });
 
         return StatusCode(StatusCodes.Status201Created, sonuc.Soru);
+    }
+
+    [HttpPut("{quizId:guid}/sorular/{soruId:guid}")]
+    [ProducesResponseType(typeof(SoruDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SoruGuncelle(
+        Guid quizId,
+        Guid soruId,
+        [FromBody] SoruEkleDto dto)
+    {
+        var sonuc = await soruServis.GuncelleAsync(quizId, soruId, dto);
+        if (sonuc.QuizBulunamadi)
+            return NotFound(new { mesaj = sonuc.Mesaj });
+        if (sonuc.SoruBulunamadi)
+            return NotFound(new { mesaj = sonuc.Mesaj });
+        if (!sonuc.Basarili)
+            return BadRequest(new { mesaj = sonuc.Mesaj });
+
+        return Ok(sonuc.Soru);
+    }
+
+    [HttpDelete("{quizId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Sil(Guid quizId, [FromQuery] Guid kullaniciId)
+    {
+        var basarili = await quizServis.SilAsync(quizId, kullaniciId);
+        if (!basarili)
+            return NotFound(new { mesaj = "Quiz bulunamadı." });
+
+        return NoContent();
     }
 }

@@ -1,15 +1,40 @@
-import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { oturumaKatil } from './oturumApi'
+import { useEffect, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { oyunDurumuGetir, oturumaKatil } from './oturumApi'
 import type { Katilimci } from './tipler'
 
 export default function KatilSayfasi() {
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const [katilimKodu, setKatilimKodu] = useState(searchParams.get('kod') ?? '')
   const [takmaAd, setTakmaAd] = useState('')
   const [katilimci, setKatilimci] = useState<Katilimci | null>(null)
   const [hata, setHata] = useState<string | null>(null)
   const [yukleniyor, setYukleniyor] = useState(false)
+
+  useEffect(() => {
+    if (!katilimci) return
+    let aktif = true
+    async function bekle() {
+      try {
+        const durum = await oyunDurumuGetir(katilimci!.oturumId)
+        if (!aktif) return
+        if (durum.durum === 'SoruAktif') {
+          navigate(`/oyun/${katilimci!.oturumId}`, { replace: true })
+        } else if (durum.durum === 'Tamamlandi') {
+          navigate(`/oturumlar/${katilimci!.oturumId}/sonuc`, { replace: true })
+        }
+      } catch {
+        // Bir sonraki sorguda tekrar denenir.
+      }
+    }
+    void bekle()
+    const zamanlayici = window.setInterval(() => void bekle(), 2000)
+    return () => {
+      aktif = false
+      window.clearInterval(zamanlayici)
+    }
+  }, [katilimci, navigate])
 
   async function katil(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -22,6 +47,8 @@ export default function KatilSayfasi() {
         takmaAd,
         kullaniciId: uyeId,
       })
+      sessionStorage.setItem('katilimciId', sonuc.id)
+      sessionStorage.setItem(`katilimciId:${sonuc.oturumId}`, sonuc.id)
       setKatilimci(sonuc)
     } catch (err) {
       setHata(err instanceof Error ? err.message : 'Lobiye katılınamadı.')
@@ -63,6 +90,7 @@ export default function KatilSayfasi() {
           <input
             required
             maxLength={50}
+            minLength={3}
             value={takmaAd}
             onChange={(event) => setTakmaAd(event.target.value)}
             className="rounded-lg border border-slate-300 px-3 py-3"

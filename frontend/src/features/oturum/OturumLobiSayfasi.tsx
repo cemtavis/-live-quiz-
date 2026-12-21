@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { QRCodeSVG } from 'qrcode.react'
-import { oturumDetayGetir } from './oturumApi'
+import { oturumDetayGetir, oturumuBaslat } from './oturumApi'
 import type { Oturum } from './tipler'
 
 export default function OturumLobiSayfasi() {
@@ -10,6 +10,26 @@ export default function OturumLobiSayfasi() {
   const [hata, setHata] = useState<string | null>(null)
   const [yenileme, setYenileme] = useState(0)
   const [yenileniyor, setYenileniyor] = useState(false)
+  const [kopyalamaDurumu, setKopyalamaDurumu] = useState<'bekliyor' | 'basarili' | 'hata'>('bekliyor')
+
+  async function koduKopyala(kod: string) {
+    setKopyalamaDurumu('bekliyor')
+    try {
+      await navigator.clipboard.writeText(kod)
+      setKopyalamaDurumu('basarili')
+    } catch {
+      setKopyalamaDurumu('hata')
+    }
+  }
+
+  async function quiziBaslat() {
+    try {
+      await oturumuBaslat(oturumId)
+      window.location.assign(`/oturumlar/${oturumId}/oyun`)
+    } catch (err) {
+      setHata(err instanceof Error ? err.message : 'Quiz başlatılamadı.')
+    }
+  }
 
   useEffect(() => {
     let aktif = true
@@ -19,6 +39,7 @@ export default function OturumLobiSayfasi() {
         const detay = await oturumDetayGetir(oturumId)
         if (aktif) {
           setOturum(detay)
+          if (detay.durum !== 'Lobi') window.location.assign(`/oturumlar/${oturumId}/oyun`)
           setHata(null)
         }
       } catch (err) {
@@ -41,7 +62,12 @@ export default function OturumLobiSayfasi() {
   }
   if (!oturum) return <p className="py-10 text-center text-slate-500">Lobi açılıyor...</p>
 
-  const katilimUrl = `${window.location.origin}/katil?kod=${encodeURIComponent(oturum.katilimKodu)}`
+  const katilimAdresi = new URL(
+    '/katil',
+    import.meta.env.VITE_JOIN_ORIGIN || window.location.origin,
+  )
+  katilimAdresi.searchParams.set('kod', oturum.katilimKodu)
+  const katilimUrl = katilimAdresi.toString()
   return (
     <section className="mx-auto max-w-5xl space-y-6 p-6">
       <Link to={`/quizler/${oturum.quizId}`} className="text-sm font-semibold text-indigo-600">← Quize dön</Link>
@@ -54,6 +80,16 @@ export default function OturumLobiSayfasi() {
         <div className="text-center">
           <p className="text-sm font-medium text-slate-500">Katılım kodu</p>
           <p className="my-3 text-5xl font-black tracking-[0.3em] text-slate-900">{oturum.katilimKodu}</p>
+          <button
+            type="button"
+            onClick={() => void koduKopyala(oturum.katilimKodu)}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+          >
+            {kopyalamaDurumu === 'basarili' ? 'Kopyalandı!' : 'Kodu Kopyala'}
+          </button>
+          {kopyalamaDurumu === 'hata' && (
+            <p role="alert" className="mt-2 text-sm text-red-700">Kod kopyalanamadı. Tarayıcı izinlerini kontrol edin.</p>
+          )}
           <p className="text-slate-600">Katılımcılar <strong>/katil</strong> sayfasında kodu girebilir.</p>
         </div>
         <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-indigo-200 bg-indigo-50 p-5">
@@ -74,9 +110,19 @@ export default function OturumLobiSayfasi() {
           </a>
         </div>
       </div>
+      {oturum.durum === 'Lobi' && (
+        <button
+          type="button"
+          disabled={oturum.katilimcilar.length === 0}
+          onClick={() => void quiziBaslat()}
+          className="mx-auto block rounded-xl bg-emerald-600 px-8 py-4 text-lg font-bold text-white shadow-sm hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          ▶ Quizi Başlat
+        </button>
+      )}
       <section className="rounded-2xl bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold text-slate-800">Lobidekiler ({oturum.katilimcilar.length})</h2>
+          <h2 className="text-xl font-bold text-slate-800">Katılımcılar ({oturum.katilimcilar.length})</h2>
           <button
             type="button"
             disabled={yenileniyor}
@@ -92,7 +138,18 @@ export default function OturumLobiSayfasi() {
           <ul className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {oturum.katilimcilar.map((katilimci) => (
               <li key={katilimci.id} className="rounded-lg bg-slate-50 px-4 py-3 font-medium text-slate-700">
-                {katilimci.takmaAd}
+                <div className="flex items-center justify-between gap-3">
+                  <span>{katilimci.takmaAd}</span>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                      katilimci.geciciMi
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-emerald-100 text-emerald-800'
+                    }`}
+                  >
+                    {katilimci.geciciMi ? 'Misafir' : 'Üye'}
+                  </span>
+                </div>
               </li>
             ))}
           </ul>

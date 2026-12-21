@@ -11,6 +11,16 @@ public class SoruRepository(AppDbContext db) : ISoruRepository
         await db.SaveChangesAsync();
     }
 
+    public async Task GuncelleAsync(Soru soru)
+        => await db.SaveChangesAsync();
+
+    public Task<Soru?> IdVeQuizIdIleBulAsync(Guid quizId, Guid soruId)
+    {
+        return db.Set<Soru>()
+            .Include(x => x.Secenekler.OrderBy(secenek => secenek.Sira))
+            .FirstOrDefaultAsync(x => x.Id == soruId && x.QuizId == quizId);
+    }
+
     public async Task<int> EnBuyukSiraAsync(Guid quizId)
     {
         var enBuyukSira = await db.Set<Soru>()

@@ -19,4 +19,5 @@ public class Oturum : TemelEntity
     public global::live_quiz.Features.Quiz.Quiz Quiz { get; set; } = null!;
     public KullaniciGirisi HostKullanici { get; set; } = null!;
     public List<OturumKatilimcisi> Katilimcilar { get; set; } = [];
+    public List<OturumSorusu> Sorular { get; set; } = [];
 }

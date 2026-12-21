@@ -9,6 +9,9 @@ import QuizDetaySayfasi from '../features/quiz/QuizDetaySayfasi'
 import KorumaliSayfa from '../shared/KorumaliSayfa'
 import OturumLobiSayfasi from '../features/oturum/OturumLobiSayfasi'
 import KatilSayfasi from '../features/oturum/KatilSayfasi'
+import HostOyunSayfasi from '../features/oyun/HostOyunSayfasi'
+import OyuncuOyunSayfasi from '../features/oyun/OyuncuOyunSayfasi'
+import SonucSayfasi from '../features/oyun/SonucSayfasi'
 
 /**
  * Tüm sayfa yönlendirmeleri burada tanımlanır.
@@ -21,16 +24,23 @@ export const router = createBrowserRouter([
     path: '/',
     element: <RootLayout />,
     children: [
-      { index: true, element: <Navigate to="/kayit" replace /> },
+      { index: true, element: <Navigate to="/giris" replace /> },
       //{ index: true, element: <Navigate to="/ornek-tablo" replace /> },
       { path: 'kayit', element: <KayitSayfasi /> },
       { path: 'giris', element: <GirisSayfasi /> },
       { path: 'katil', element: <KatilSayfasi /> },
+      { path: 'oyun/:oturumId', element: <OyuncuOyunSayfasi /> },
+      { path: 'oturumlar/:oturumId/sonuc', element: <SonucSayfasi /> },
       { path: 'ornek-tablo', element: <OrnekTabloSayfasi /> },
       {
         path: 'oturumlar/:oturumId/lobi',
         element: <KorumaliSayfa />,
         children: [{ index: true, element: <OturumLobiSayfasi /> }],
+      },
+      {
+        path: 'oturumlar/:oturumId/oyun',
+        element: <KorumaliSayfa />,
+        children: [{ index: true, element: <HostOyunSayfasi /> }],
       },
       {
         path: 'quizler',

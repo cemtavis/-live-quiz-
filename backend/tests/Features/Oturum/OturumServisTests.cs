@@ -136,4 +136,31 @@ public class OturumServisTests
         Assert.True(sonuc.OturumBulunamadi);
         _repo.Verify(x => x.KatilimciEkleAsync(It.IsAny<OturumKatilimcisi>()), Times.Never);
     }
+
+    [Fact]
+    public async Task Katil_BesKatilimciVarken_AltinciKatilimciyiReddeder()
+    {
+        var oturum = new OturumEntity
+        {
+            Durum = OturumDurumu.Lobi,
+            KatilimKodu = "A7K9P2",
+            Katilimcilar = Enumerable.Range(1,5)
+            .Select(i => new OturumKatilimcisi{TakmaAd = $"Oyuncu{i}"})
+            .ToList()
+        };
+
+        _repo.Setup(x => x.KodIleGetirAsync("A7K9P2")).ReturnsAsync(oturum);
+
+        var sonuc = await _servis.KatilAsync(new OturumaKatilDto
+        {
+            KatilimKodu = "A7K9P2",
+            TakmaAd = "Altinci"
+        });
+
+        Assert.False(sonuc.Basarili);
+    Assert.Equal("Bu oturuma en fazla 5 kişi katılabilir.", sonuc.Mesaj);
+    _repo.Verify(
+        x => x.KatilimciEkleAsync(It.IsAny<OturumKatilimcisi>()),
+        Times.Never);
+    }
 }

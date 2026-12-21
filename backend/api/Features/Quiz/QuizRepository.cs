@@ -12,6 +12,18 @@ public class QuizRepository(AppDbContext db) : IQuizRepository
         await db.SaveChangesAsync();
     }
 
+    public async Task<bool> SilAsync(Guid quizId, Guid kullaniciId)
+    {
+        var quiz = await db.Set<Quiz>()
+            .FirstOrDefaultAsync(x => x.Id == quizId && x.KullaniciId == kullaniciId);
+        if (quiz == null)
+            return false;
+
+        quiz.SilinmeTarihi = DateTime.UtcNow;
+        await db.SaveChangesAsync();
+        return true;
+    }
+
     public Task<List<Quiz>> KullaniciyaGoreListeleAsync(Guid kullaniciId)
     {
         return db.Set<Quiz>()
@@ -34,4 +46,15 @@ public class QuizRepository(AppDbContext db) : IQuizRepository
 
     public Task<bool> KullaniciVarMiAsync(Guid kullaniciId)
         => db.Set<KullaniciGirisi>().AnyAsync(x => x.Id == kullaniciId);
+
+    public async Task<bool> VarsayilanSureGuncelleAsync(Guid quizId, int sureSaniye)
+    {
+        var quiz = await db.Set<Quiz>().FirstOrDefaultAsync(x => x.Id == quizId);
+        if (quiz == null)
+            return false;
+
+        quiz.VarsayilanSureSaniye = sureSaniye;
+        await db.SaveChangesAsync();
+        return true;
+    }
 }

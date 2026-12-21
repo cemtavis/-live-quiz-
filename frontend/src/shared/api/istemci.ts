@@ -2,7 +2,7 @@
  * Backend ile konusan ortak fetch sarmalayicisi.
  * API adresi .env dosyasindaki VITE_API_URL ile degistirilebilir.
  */
-const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5249'
+const API_URL = import.meta.env.VITE_API_URL ?? ''
 
 export class ApiHatasi extends Error {
   durum: number
@@ -22,14 +22,28 @@ export async function apiIstegi<T>(yol: string, secenekler: RequestInit = {}): P
   })
 
   const metin = await cevap.text()
-  const veri = metin ? JSON.parse(metin) : null
+  let veri: Record<string, unknown> | null = null
+  if (metin) {
+    try {
+      veri = JSON.parse(metin) as Record<string, unknown>
+    } catch {
+      if (!cevap.ok) {
+        throw new ApiHatasi(cevap.status, metin, metin)
+      }
+      throw new ApiHatasi(cevap.status, 'Sunucudan geçersiz JSON yanıtı alındı.', metin)
+    }
+  }
 
   if (!cevap.ok) {
     // Backend: { mesaj } (is kurali hatasi) veya ASP.NET ProblemDetails { errors: {...} }
+    const errors = veri?.errors
     const mesaj =
-      veri?.mesaj ??
-      veri?.Mesaj ??
-      (veri?.errors ? Object.values(veri.errors).flat().join(' ') : 'Beklenmeyen bir hata olustu')
+      (typeof veri?.mesaj === 'string' && veri.mesaj) ||
+      (typeof veri?.Mesaj === 'string' && veri.Mesaj) ||
+      (typeof errors === 'object' && errors !== null
+        ? Object.values(errors).flat().filter((item): item is string => typeof item === 'string').join(' ')
+        : '') ||
+      'Beklenmeyen bir hata olustu'
     throw new ApiHatasi(cevap.status, mesaj, veri)
   }
   return veri as T

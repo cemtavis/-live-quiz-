@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { quizleriListele } from './quizApi'
+import { quizleriListele, quizSil } from './quizApi'
 import type { QuizItem } from './tipler'
 
 export default function QuizListeSayfasi() {
   const [quizler, setQuizler] = useState<QuizItem[]>([])
   const [yukleniyor, setYukleniyor] = useState(true)
+  const [silinenQuizId, setSilinenQuizId] = useState<string | null>(null)
   const [hata, setHata] = useState<string | null>(null)
 
   useEffect(() => {
@@ -27,6 +28,27 @@ export default function QuizListeSayfasi() {
       aktif = false
     }
   }, [])
+
+  async function quizSilVeListedenKaldir(quiz: QuizItem) {
+    const kullaniciId = localStorage.getItem('kullaniciId')
+    if (!kullaniciId) {
+      setHata('Quiz silmek için giriş yapmalısınız.')
+      return
+    }
+    if (!window.confirm(`"${quiz.baslik}" quizini silmek istiyor musunuz?`))
+      return
+
+    setSilinenQuizId(quiz.id)
+    setHata(null)
+    try {
+      await quizSil(quiz.id, kullaniciId)
+      setQuizler((mevcutQuizler) => mevcutQuizler.filter((x) => x.id !== quiz.id))
+    } catch (err) {
+      setHata(err instanceof Error ? err.message : 'Quiz silinemedi.')
+    } finally {
+      setSilinenQuizId(null)
+    }
+  }
 
   return (
     <section className="mx-auto max-w-5xl space-y-6 p-6">
@@ -56,10 +78,10 @@ export default function QuizListeSayfasi() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2">
           {quizler.map((quiz) => (
-            <li key={quiz.id}>
+            <li key={quiz.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
               <Link
                 to={`/quizler/${quiz.id}`}
-                className="block rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-indigo-300 hover:shadow"
+                className="block transition hover:text-indigo-700"
               >
                 <h2 className="text-xl font-bold text-slate-800">{quiz.baslik}</h2>
                 <p className="mt-2 min-h-6 text-sm text-slate-600">{quiz.aciklama || 'Açıklama eklenmemiş.'}</p>
@@ -67,6 +89,14 @@ export default function QuizListeSayfasi() {
                   {quiz.soruSayisi} soru · {new Date(quiz.olusturulmaTarihi).toLocaleDateString('tr-TR')}
                 </p>
               </Link>
+              <button
+                type="button"
+                disabled={silinenQuizId !== null}
+                onClick={() => void quizSilVeListedenKaldir(quiz)}
+                className="mt-4 rounded-lg border border-red-200 px-3 py-1.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+              >
+                {silinenQuizId === quiz.id ? 'Siliniyor...' : "Quiz'i sil"}
+              </button>
             </li>
           ))}
         </ul>

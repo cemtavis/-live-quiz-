@@ -47,6 +47,12 @@ public class QuizServis(IQuizRepository repository) : IQuizServis
             sorular);
     }
 
+    public Task<bool> SilAsync(Guid quizId, Guid kullaniciId)
+        => repository.SilAsync(quizId, kullaniciId);
+
+    public Task<bool> VarsayilanSureGuncelleAsync(Guid quizId, int sureSaniye)
+        => repository.VarsayilanSureGuncelleAsync(quizId, sureSaniye);
+
     private static QuizDto ToDto(Quiz quiz, int soruSayisi) => new(
         quiz.Id,
         quiz.Baslik,

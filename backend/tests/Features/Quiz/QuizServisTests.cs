@@ -72,4 +72,29 @@ public class QuizServisTests
         Assert.Equal("Benim quizim", liste[0].Baslik);
         _repo.Verify(x => x.KullaniciyaGoreListeleAsync(kullaniciId), Times.Once);
     }
+
+    [Fact]
+    public async Task Sil_KullaniciyaAitQuizIcinRepositoryyiCagirir()
+    {
+        var quizId = Guid.NewGuid();
+        var kullaniciId = Guid.NewGuid();
+        _repo.Setup(x => x.SilAsync(quizId, kullaniciId)).ReturnsAsync(true);
+
+        var basarili = await _servis.SilAsync(quizId, kullaniciId);
+
+        Assert.True(basarili);
+        _repo.Verify(x => x.SilAsync(quizId, kullaniciId), Times.Once);
+    }
+
+    [Fact]
+    public async Task VarsayilanSureGuncelle_QuizIcinRepositoryyiCagirir()
+    {
+        var quizId = Guid.NewGuid();
+        _repo.Setup(x => x.VarsayilanSureGuncelleAsync(quizId, 45)).ReturnsAsync(true);
+
+        var guncellendi = await _servis.VarsayilanSureGuncelleAsync(quizId, 45);
+
+        Assert.True(guncellendi);
+        _repo.Verify(x => x.VarsayilanSureGuncelleAsync(quizId, 45), Times.Once);
+    }
 }

@@ -3,14 +3,20 @@ import { soruEkle } from './soruApi'
 
 interface SoruEkleFormuProps {
   quizId: string
+  varsayilanSureSaniye: number
   onSoruEklendi: () => void
 }
 
 const BOS_SECENEKLER = ['', '', '', '', '']
 
-export default function SoruEkleFormu({ quizId, onSoruEklendi }: SoruEkleFormuProps) {
+export default function SoruEkleFormu({
+  quizId,
+  varsayilanSureSaniye,
+  onSoruEklendi,
+}: SoruEkleFormuProps) {
   const [metin, setMetin] = useState('')
-  const [sure, setSure] = useState(30)
+  const [ozelSure, setOzelSure] = useState<number | null>(null)
+  const sure = ozelSure ?? varsayilanSureSaniye
   const [puan, setPuan] = useState(100)
   const [secenekler, setSecenekler] = useState(BOS_SECENEKLER)
   const [dogruIndex, setDogruIndex] = useState(0)
@@ -74,7 +80,7 @@ export default function SoruEkleFormu({ quizId, onSoruEklendi }: SoruEkleFormuPr
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-medium text-slate-700">Süre (saniye)
-          <input type="number" min={1} max={3600} required value={sure} onChange={(e) => setSure(Number(e.target.value))}
+          <input type="number" min={1} max={3600} required value={sure} onChange={(e) => setOzelSure(Number(e.target.value))}
             className="mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2" />
         </label>
         <label className="block text-sm font-medium text-slate-700">Puan

@@ -148,6 +148,60 @@ namespace live_quiz.Migrations
                     b.ToTable("Oturumlar", (string)null);
                 });
 
+            modelBuilder.Entity("live_quiz.Features.Oturum.OturumCevabi", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CevapSuresiMs")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DegerlendirmeDurumu")
+                        .HasColumnType("integer");
+
+                    b.Property<bool?>("DogruMu")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("GuncellenmeTarihi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("KazanilanPuan")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("KlasikCevapMetni")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("OlusturulmaTarihi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OturumKatilimcisiId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("OturumSorusuId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SecenekId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("YapayZekaGeriBildirimi")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("YapayZekaPuani")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OturumKatilimcisiId");
+
+                    b.HasIndex("SecenekId");
+
+                    b.HasIndex("OturumSorusuId", "OturumKatilimcisiId")
+                        .IsUnique();
+
+                    b.ToTable("OturumCevaplari", (string)null);
+                });
+
             modelBuilder.Entity("live_quiz.Features.Oturum.OturumKatilimcisi", b =>
                 {
                     b.Property<Guid>("Id")
@@ -191,6 +245,52 @@ namespace live_quiz.Migrations
                         .IsUnique();
 
                     b.ToTable("OturumKatilimcilari", (string)null);
+                });
+
+            modelBuilder.Entity("live_quiz.Features.Oturum.OturumSorusu", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("BaslamaZamani")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("BitisZamani")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("GuncellenmeTarihi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("OlusturulmaTarihi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OturumId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Puan")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Sira")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SoruId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SureSaniye")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SoruId");
+
+                    b.HasIndex("OturumId", "Sira")
+                        .IsUnique();
+
+                    b.HasIndex("OturumId", "SoruId")
+                        .IsUnique();
+
+                    b.ToTable("OturumSorulari", (string)null);
                 });
 
             modelBuilder.Entity("live_quiz.Features.Quiz.Quiz", b =>
@@ -344,6 +444,32 @@ namespace live_quiz.Migrations
                     b.Navigation("Quiz");
                 });
 
+            modelBuilder.Entity("live_quiz.Features.Oturum.OturumCevabi", b =>
+                {
+                    b.HasOne("live_quiz.Features.Oturum.OturumKatilimcisi", "OturumKatilimcisi")
+                        .WithMany()
+                        .HasForeignKey("OturumKatilimcisiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("live_quiz.Features.Oturum.OturumSorusu", "OturumSorusu")
+                        .WithMany("Cevaplar")
+                        .HasForeignKey("OturumSorusuId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("live_quiz.Features.Soru.Secenek", "Secenek")
+                        .WithMany()
+                        .HasForeignKey("SecenekId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("OturumKatilimcisi");
+
+                    b.Navigation("OturumSorusu");
+
+                    b.Navigation("Secenek");
+                });
+
             modelBuilder.Entity("live_quiz.Features.Oturum.OturumKatilimcisi", b =>
                 {
                     b.HasOne("live_quiz.Features.Kullanici.KullaniciGirisi", null)
@@ -358,6 +484,25 @@ namespace live_quiz.Migrations
                         .IsRequired();
 
                     b.Navigation("Oturum");
+                });
+
+            modelBuilder.Entity("live_quiz.Features.Oturum.OturumSorusu", b =>
+                {
+                    b.HasOne("live_quiz.Features.Oturum.Oturum", "Oturum")
+                        .WithMany("Sorular")
+                        .HasForeignKey("OturumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("live_quiz.Features.Soru.Soru", "Soru")
+                        .WithMany()
+                        .HasForeignKey("SoruId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Oturum");
+
+                    b.Navigation("Soru");
                 });
 
             modelBuilder.Entity("live_quiz.Features.Quiz.Quiz", b =>
@@ -394,6 +539,13 @@ namespace live_quiz.Migrations
             modelBuilder.Entity("live_quiz.Features.Oturum.Oturum", b =>
                 {
                     b.Navigation("Katilimcilar");
+
+                    b.Navigation("Sorular");
+                });
+
+            modelBuilder.Entity("live_quiz.Features.Oturum.OturumSorusu", b =>
+                {
+                    b.Navigation("Cevaplar");
                 });
 
             modelBuilder.Entity("live_quiz.Features.Quiz.Quiz", b =>

@@ -24,7 +24,12 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 var izinliKaynaklar = builder.Configuration.GetSection("Cors:Kaynaklar").Get<string[]>()
                       ?? ["http://localhost:5173"];
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
-    p.WithOrigins(izinliKaynaklar).AllowAnyHeader().AllowAnyMethod()));
+{
+    if (builder.Environment.IsDevelopment())
+        p.SetIsOriginAllowed(_ => true).AllowAnyHeader().AllowAnyMethod();
+    else
+        p.WithOrigins(izinliKaynaklar).AllowAnyHeader().AllowAnyMethod();
+}));
 
 // ---- Feature kayitlari: her feature icin BIR satir ekleyin ----
 builder.Services.AddKullaniciFeature();
@@ -32,6 +37,7 @@ builder.Services.AddOturumFeature();
 builder.Services.AddOrnekTabloFeature();
 builder.Services.AddQuizFeature();
 builder.Services.AddSoruFeature();
+builder.Services.AddOyunFeature();
 
 var app = builder.Build();
 

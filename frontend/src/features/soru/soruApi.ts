@@ -7,3 +7,14 @@ export function soruEkle(quizId: string, istek: SoruEkleIstegi): Promise<SoruIte
     body: JSON.stringify(istek),
   })
 }
+
+export function soruGuncelle(
+  quizId: string,
+  soruId: string,
+  istek: SoruEkleIstegi,
+): Promise<SoruItem> {
+  return apiIstegi<SoruItem>(`/api/quizler/${quizId}/sorular/${soruId}`, {
+    method: 'PUT',
+    body: JSON.stringify(istek),
+  })
+}

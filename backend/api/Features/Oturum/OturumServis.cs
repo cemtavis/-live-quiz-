@@ -39,8 +39,12 @@ public class OturumServis(IOturumRepository repository) : IOturumServis
             return KatilimSonucu.OturumYok();
         if (oturum.Durum != OturumDurumu.Lobi)
             return KatilimSonucu.Kapali();
+        if(oturum.Katilimcilar.Count>=5)
+            return KatilimSonucu.OturumDolu();
 
         var takmaAd = dto.TakmaAd.Trim();
+        if (takmaAd.Length<3)
+            return KatilimSonucu.GecersizTakmaAd();
         if (string.IsNullOrWhiteSpace(takmaAd))
             return KatilimSonucu.TakmaAdCakismasi();
         if (await repository.TakmaAdVarMiAsync(oturum.Id, takmaAd))
@@ -103,5 +107,5 @@ public class OturumServis(IOturumRepository repository) : IOturumServis
             katilimcilar);
 
     private static KatilimciDto ToDto(OturumKatilimcisi katilimci)
-        => new(katilimci.Id, katilimci.TakmaAd, katilimci.GeciciMi, katilimci.ToplamPuan, katilimci.OlusturulmaTarihi);
+        => new(katilimci.OturumId, katilimci.Id, katilimci.TakmaAd, katilimci.GeciciMi, katilimci.ToplamPuan, katilimci.OlusturulmaTarihi);
 }

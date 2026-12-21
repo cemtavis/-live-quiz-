@@ -122,6 +122,43 @@ public class SoruServisTests
         _repo.Verify(x => x.EkleAsync(It.IsAny<SoruEntity>()), Times.Never);
     }
 
+    [Fact]
+    public async Task Guncelle_GecerliSoru_MetinSurePuanVeSecenekleriGunceller()
+    {
+        var quizId = Guid.NewGuid();
+        var soruId = Guid.NewGuid();
+        var soru = new SoruEntity
+        {
+            Id = soruId,
+            QuizId = quizId,
+            Metin = "Eski soru",
+            SureSaniye = 30,
+            Puan = 100,
+            Secenekler =
+            [
+                new Secenek { Metin = "Eski A", Sira = 1, DogruMu = true },
+                new Secenek { Metin = "Eski B", Sira = 2 }
+            ]
+        };
+        _repo.Setup(x => x.QuizVarMiAsync(quizId)).ReturnsAsync(true);
+        _repo.Setup(x => x.IdVeQuizIdIleBulAsync(quizId, soruId)).ReturnsAsync(soru);
+        _repo.Setup(x => x.GuncelleAsync(soru)).Returns(Task.CompletedTask);
+
+        var dto = GecerliDto();
+        dto.Metin = "Yeni soru";
+        dto.SureSaniye = 45;
+        dto.Puan = 250;
+
+        var sonuc = await _servis.GuncelleAsync(quizId, soruId, dto);
+
+        Assert.True(sonuc.Basarili);
+        Assert.Equal("Yeni soru", soru.Metin);
+        Assert.Equal(45, soru.SureSaniye);
+        Assert.Equal(250, soru.Puan);
+        Assert.Equal(new[] { "4", "5" }, soru.Secenekler.Select(x => x.Metin));
+        _repo.Verify(x => x.GuncelleAsync(soru), Times.Once);
+    }
+
     private static SoruEkleDto GecerliDto() => new()
     {
         Metin = "2 + 2 kaçtır?",

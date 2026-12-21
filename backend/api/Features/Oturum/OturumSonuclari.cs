@@ -18,10 +18,13 @@ public record KatilimSonucu(
     string? Mesaj,
     KatilimciDto? Katilimci,
     bool OturumBulunamadi,
-    bool TakmaAdKullaniliyor)
+    bool TakmaAdKullaniliyor
+    )
 {
+    public static KatilimSonucu OturumDolu() => new(false,"Bu oturuma en fazla 5 kişi katılabilir.",null,false,false);
     public static KatilimSonucu Tamam(KatilimciDto katilimci) => new(true, null, katilimci, false, false);
     public static KatilimSonucu OturumYok() => new(false, "Oturum bulunamadı.", null, true, false);
     public static KatilimSonucu Kapali() => new(false, "Oturum artık katılıma açık değil.", null, false, false);
     public static KatilimSonucu TakmaAdCakismasi() => new(false, "Bu takma ad bu oturumda kullanılıyor.", null, false, true);
+    public static KatilimSonucu GecersizTakmaAd() => new(false,"Takma ad en az 3 karakter uzunluğunda olmalıdır.",null,false,false);
 }
